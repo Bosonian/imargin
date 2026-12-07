@@ -27,5 +27,3 @@ dialog p { margin:12px 0 0; font-size:14px; }
 .ink-reveal>div{width:max-content}
 .board-nav{display:flex;align-items:center;gap:4px;padding:0 12px;border-top:1px solid #d5d4c9;background:#faf9f2}.board-nav button{min-height:44px;min-width:44px;border:0;background:transparent;color:#324a3e;cursor:pointer;font:inherit}.board-nav button:first-child{margin-right:auto}.board-nav button[aria-label]{font-size:20px}.connection textarea{font:inherit;padding:8px}.connection label.carry{display:flex;align-items:center;gap:8px}.connection .carry input{width:auto}
 .board-nav select{font:inherit;font-size:14px;min-height:40px;border:1px solid #cbcbbf;border-radius:6px;color:#324a3e;background:#faf9f2}
-
-.transport{display:grid;gap:6px}.transport select,.connection button{min-height:44px;font:inherit}.connection a{padding:10px 0}

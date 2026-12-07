@@ -1,3 +1,4 @@
+import {onPad,askOnPad,PadSettings} from './nativePad';
 import {placeReply} from './placeReply';
 import {readContext,saveContext,thumbnail,type BoardContext} from './boardContext';
 import {drawingReply,captureForModel} from './drawing';
@@ -77,7 +78,7 @@ function App(){
  }
  async function ask() {
    if(!api || request.current)return;
-   if(!connection.url){pairing.current?.showModal();return;}
+   if(!onPad && !connection.url){pairing.current?.showModal();return;}
    request.current=true;
    setThinking(true);setMessage('');
    const controller=new AbortController();
@@ -95,12 +96,17 @@ function App(){
        Math.round((focus.x-view.left)*1000/view.width)+', '+Math.round((focus.y-view.top)*1000/view.width)+
        '). Use it as the focus when the page gives no other direction.' : '';
      const image=await captureForModel(layer,context.brief,context.carry?history:[],focusHint);
-     const response=await fetch(connection.url+(mode==='default'?'/ask':'/ask/'+mode),{method:'POST',redirect:'error',signal:controller.signal,
+     let data:{answer:string;costUSD?:number};
+     if(onPad){
+       data=await askOnPad(image,mode);
+     }else{
+       const response=await fetch(connection.url+(mode==='default'?'/ask':'/ask/'+mode),{method:'POST',redirect:'error',signal:controller.signal,
        headers:{'content-type':'application/json',Authorization:'Bearer '+connection.token},
        body:JSON.stringify({provider:connection.provider,image})});
      if(response.status===404 && mode!=='default')throw Error('Update the Mac bridge to use Fast or Thinking, or choose Default.');
-     const data=await response.json();
-     if(!response.ok)throw Error(data.error||'The bridge could not answer.');
+     data=await response.json();
+     if(!response.ok)throw Error((data as {error?:string}).error||'The bridge could not answer.');
+     }
      if(typeof data.answer!=='string'||!data.answer.trim())throw Error('The bridge returned no answer.');
      const room=position.align==='right'?position.right-view.left:view.left+view.width-position.fallback.x;
      const columns=Math.max(12,Math.min(48,Math.floor(room/(position.fallback.fontSize*.6))));
@@ -197,7 +203,7 @@ function App(){
      <path d="m4 20 1.2-5L16.8 3.4a1.8 1.8 0 0 1 2.5 0l1.3 1.3a1.8 1.8 0 0 1 0 2.5L9 18.8 4 20Z M14.8 5.4l3.8 3.8 M5.2 15l3.8 3.8"/>
    </svg>
  </button><button className="mode-toggle" aria-label="Connection settings" title="Connection settings" onClick={()=>pairing.current?.showModal()}>⚙</button>
- <button className="ask" title="Send visible canvas to your paired computer" disabled={!api || thinking} onClick={ask}>{thinking ? "Thinking…" : "Send"}</button></header>
+ <button className="ask" title={onPad?"Ask ChatGPT about the visible canvas":"Send visible canvas to your paired computer"} disabled={!api || thinking} onClick={ask}>{thinking ? "Thinking…" : "Send"}</button></header>
  <dialog ref={contextDialog} aria-labelledby="context-heading">
  <div className="preview-heading"><h2 id="context-heading">Board context</h2><button onClick={()=>contextDialog.current?.close()}>Done</button></div>
  <div className="connection"><label>Goal or ground rules<textarea placeholder="What are we exploring? What should ideas respect?" maxLength={320} rows={3} value={context.brief} onChange={e=>updateContext({...context,brief:e.target.value})}/></label>
@@ -208,7 +214,7 @@ function App(){
  <dialog ref={pairing} aria-labelledby="pairing-title">
    <div className="preview-heading"><h2 id="pairing-title">Connection settings</h2>
    <button onClick={()=>pairing.current?.close()}>Close</button></div>
-   <ConnectionForm value={connection} onSave={c=>{setConnection(c);pairing.current?.close();}}/>
+   {onPad?<PadSettings/>:<ConnectionForm value={connection} onSave={c=>{setConnection(c);pairing.current?.close();}}/>}
  </dialog>
  {message && !thinking && <aside className="ai-notice" role="status">{message} {message==='Answer added'&&cost!==null&&<span>Estimated ${cost.toFixed(5)}</span>} {message==='Answer added'&&<button onClick={()=>{const group=api?.getSceneElements().filter(e=>lastReply.current.includes(e.id));if(group?.length)api?.scrollToContent(group,{animate:true});}}>Show answer</button>}<button aria-label="Dismiss message" onClick={()=>setMessage('')}>×</button></aside>}
  <section><div ref={paper} className="paper" data-tools-open={toolsOpen} onPointerDownCapture={beginCanvasInput}

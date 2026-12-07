@@ -1,0 +1,22 @@
+name: iPad build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare notebook and Xcode project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          bash ios/prepare.sh
+      - name: Build and test the installed iPad notebook
+        run: |
+          simulator=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d in group if "iPad" in d["name"]))')
+          xcodebuild -project ios/Margin.xcodeproj -scheme Margin -configuration Debug -destination "id=$simulator" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test

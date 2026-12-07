@@ -1,0 +1,42 @@
+name: Margin
+options:
+  deploymentTarget:
+    iOS: "16.4"
+targets:
+  Margin:
+    type: application
+    platform: iOS
+    sources:
+      - path: Margin
+      - path: Web
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.bosonian.imargin
+        TARGETED_DEVICE_FAMILY: "2"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+  NotebookUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Margin
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.bosonian.imargin.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Margin:
+    build:
+      targets:
+        Margin: all
+    test:
+      targets:
+        - NotebookUITests

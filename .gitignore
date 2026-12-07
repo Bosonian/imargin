@@ -3,3 +3,5 @@ dist
 .env*
 !.env.example
 .wrangler/
+ios/Web/
+ios/Margin.xcodeproj/

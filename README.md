@@ -6,7 +6,7 @@ Use Node 22.13 or later. Run `npm ci`, `npm test`, then `npm run dev`. Use `npm 
 
 ## Try a subscription
 1. Open Connection settings → Answer using → My AI subscription → Pair this notebook. Sign in as the configured pilot owner, then select Connect this notebook.
-2. Copy the private connector URL. In Claude, add it as a custom connector. In Gemini, use the web app’s Connected Apps settings. In ChatGPT, use the web app’s custom app or developer settings if your plan and workspace allow it. Select no additional authentication if the client asks. The URL itself grants access. Set the model in the chat.
+2. Copy the private connector URL. In Claude, open Customize → Connectors → Add → Add custom connector. In Gemini, use the web app’s Settings → Connected Apps → Add a custom app. Google currently limits custom apps to US users aged 18+ with an English-language personal account and History on. In ChatGPT, open Plugins → + → Add custom MCP server, create the plugin, install it, and select it with @ in a new chat. Account and workspace policies apply. Select no additional authentication if the client asks. The URL itself grants access. Set the model in the chat.
 3. In Margin, write an idea, circle it, and tap Share view. In your connected chat, ask “Read my Margin canvas and draw two labeled branches from the circled idea. Send the drawing back to Margin.” Approve the tool call if asked. Return to the notebook.
 4. Pan while waiting, then use Show answer to find the original location. Reload the notebook to check persistence. Share a fresh view for each new request.
 

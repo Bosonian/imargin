@@ -30,7 +30,7 @@ import UIKit
             if !revoked {throw MarginError("Signed out on this iPad. Remote revocation was unconfirmed. You can disconnect Margin in ChatGPT settings.")}
             return info(nil)
         }
-        if action=="status" && s==nil {return info(nil)}
+        if action=="status" {return info(s)}
         if action=="connect" || (action=="ask" && s==nil) {
             let client=prefs.string(forKey:"registration")
             let nonce=try randomValue(),verifier=try randomValue()
@@ -70,7 +70,7 @@ import UIKit
             guard let image=input["image"] as? String,image.utf8.count<=12_000_000,image.hasPrefix("iVBORw0KGgo") else {throw MarginError("Share a smaller canvas view.")}
             let answer=try await ask(current,image,input["mode"] as? String ?? "default")
             return ["answer":answer]
-        case "connect","status":break
+        case "connect","loadModels":break
         default:throw MarginError("Unknown notebook action.")
         }
         return info(current)

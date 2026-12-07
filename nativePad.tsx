@@ -17,13 +17,18 @@ export function PadSettings(){
   async function update(action:string,fields:object={}){
     setError('');setBusy(true);
     try{setInfo(await call<Account>(action,fields));}
-    catch(e){setError(e instanceof Error?e.message:'Could not update the account.');}
+    catch(e){
+      setError(e instanceof Error?e.message:'Could not update the account.');
+      if(action==='signOut')setInfo(await call<Account>('status').catch(()=>null));
+    }
     finally{setBusy(false);}
   }
   useEffect(()=>{void update('status');},[]);
   return <div className="connection">
     <p>{info?.connected?'Using your ChatGPT plan. '+info.email:'Connect your ChatGPT plan to answer directly on this iPad.'}</p>
     {info?.connected && info.models.length>0&&<label>Model<select disabled={busy} value={info.model} onChange={e=>void update('selectModel',{model:e.target.value})}>{info.models.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
+    {info?.connected && !info.models.length&&<button disabled={busy} onClick={()=>void update('loadModels')}>Choose a model</button>}
+    {info?.connected&&<button disabled={busy} onClick={()=>void update('connect')}>Reconnect ChatGPT</button>}
     <button className="ask" disabled={busy} onClick={()=>void update(info?.connected?'signOut':'connect')}>{busy?'Working…':info?.connected?'Sign out':'Continue with ChatGPT'}</button>
     {error&&<p role="alert">{error}</p>}
   </div>;
